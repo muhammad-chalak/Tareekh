@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ئەرشیفی زێڕینی ئیسلام | Golden Archive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Rakkas&family=Vazirmatn:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --royal-blue: #1a237e;
+            --dark-bg: #0c1021;
+            --card-bg: #151b33;
+            --text: #e0e6ed;
+            --text-muted: #94a3b8;
+            --success: #00b894;
+            --danger: #ff7675;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(26, 35, 126, 0.1) 0%, transparent 20%);
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            border-bottom: 3px solid var(--gold);
+            background: linear-gradient(to bottom, #000000, var(--card-bg));
+        }
+
+        h1 {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+
+        /* --- Timeline Container --- */
+        .timeline {
+            position: relative;
+            max-width: 1000px; 
+            margin: 30px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+        }
+
+        /* Card Item */
+        .event-item {
+            position: relative;
+            margin-bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: center; 
+        }
+
+        /* --- The Card Design --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            padding: 0;
+            width: 100%;
+            max-width: 700px; /* Fixed width as requested */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-3px); border-color: var(--gold); }
+
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(45deg, #1e272e, #0c1021);
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .year-badge {
+            background: var(--gold);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            font-family: 'Amiri', serif;
+        }
+
+        .event-type { color: var(--text-muted); font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+
+        /* Card Body */
+        .card-body { padding: 20px; }
+
+        .card-title {
+            color: var(--gold-light);
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            font-family: 'Amiri', serif; 
+        }
+
+        .card-desc {
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        /* --- Battle Stats Grid --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            background: rgba(255,255,255,0.03);
+            padding: 8px;
+            border-radius: 6px;
+            min-width: 0; /* Prevents flex item from overflowing */
+        }
+
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .stat-value { 
+            font-size: 0.9rem; 
+            font-weight: bold; 
+            color: #fff; 
+            /* Added to prevent wrapping in regular boxes too if needed, but mainly focused on winner-tag */
+        }
+        
+        .vs-badge {
+            grid-column: 1 / -1; 
+            text-align: center;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+            font-family: 'Amiri', serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* THE GREEN BOX FIX */
+        .winner-tag {
+            grid-column: 1 / -1; /* Spans full width */
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: rgba(0, 184, 148, 0.15);
+            color: var(--success);
+            font-size: 0.85rem;
+            border: 1px solid var(--success);
+            text-align: center;
+            
+            /* These 3 lines force it to be ONE LINE only */
+            white-space: nowrap; 
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block; /* Ensures layout properties work */
+        }
+
+        /* Filter Buttons */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            font-family: 'Amiri', serif;
+        }
+
+        .filter-btn.active, .filter-btn:hover { background: var(--gold); color: #000; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ئەرشیفی زێڕینی ئیسلام</h1>
+        <p class="subtitle">مێژوویەکی پڕ سەروەری: زیاتر لە ٤٥ ڕووداوی گەورە</p>
+    </header>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterEvents('all')">هەمووی</button>
+        <button class="filter-btn" onclick="filterEvents('battle')">جەنگەکان ⚔️</button>
+        <button class="filter-btn" onclick="filterEvents('political')">سیاسی 📜</button>
+        <button class="filter-btn" onclick="filterEvents('culture')">زانست و شارستانیەت 🏛️</button>
+    </div>
+
+    <div class="timeline" id="timelineRoot"></div>
+
+    <script>
+        /* داتابەیسی فراوانکراو - ٤٥+ ڕووداو */
+        const historyData = [
+            // سەردەمی پێغەمبەر (ﷺ)
+            {
+                year: "٦٢٤ ز",
+                title: "جەنگی بەدری گەورە",
+                type: "battle",
+                desc: "یەکەم جەنگی یەکلاکەرەوەی نێوان حەق و بەتاڵ. سەرەڕای کەمی ژمارەیان، موسڵمانان توانیان سەرکەوتنێکی گەورە بەدەست بهێنن.",
+                details: {
+                    leaders: "پێغەمبەر (ﷺ) vs ئەبو جەهل",
+                    army_muslim: "٣١٣ موجاهید",
+                    army_enemy: "١٠٠٠ جەنگاوەر",
+                    casualties_muslim: "١٤ شەهید",
+                    casualties_enemy: "٧٠ کوژراو، ٧٠ دیل",
+                    result: "سەرکەوتنی یەکلاکەرەوە و کوژرانی سەرانی قوڕەیش"
+                }
+            },
+            {
+                year: "٦٢٥ ز",
+                title: "جەنگی ئوحود",
+                type: "battle",
+                desc: "جەنگێک بۆ تۆڵەسەندنەوەی قوڕەیش. بەهۆی هەڵەی تیرهاوێژەکان، سەرکەوتنی سەرەتا گۆڕدرا بۆ شکستێکی کاتی.",
+                details: {
+                    leaders: "پێغەمبەر (ﷺ) vs ئەبو سوفیان",
+                    army_muslim: "٧٠٠ جەنگاوەر",
+                    army_enemy: "٣٠٠٠ جەنگاوەر",
+                    casualties_muslim: "٧٠ شەهید (حەمزەی سەیدولشوهەدا)",
+                    casualties_enemy: "٢٢ کوژراو",
+                    result: "شکستی سەربازی بەڵام مانەوەی دەوڵەت"
+                }
+            },
+            {
+                year: "٦٢٧ ز",
+                title: "جەنگی خەندەق (ئەحزاب)",
+                type: "battle",
+                desc: "گەمارۆدانی مەدینە لەلایەن هاوپەیمانی هۆزە عەرەبەکان. بە پلانی سەلمانی فارسی خەندەق هەڵکەندرا.",
+                details: {
+                    leaders: "پێغەمبەر (ﷺ) vs هاوپەیمانی هۆزەکان",
+                    army_muslim: "٣٠٠٠ بەرگریکار",
+                    army_enemy: "١٠,٠٠٠ جەنگاوەر",
+                    casualties_muslim: "٦ شەهید",
+                    casualties_enemy: "نەزانراو",
+                    result: "سەرکەوتنی ستراتیژی بۆ موسڵمانان"
+                }
+            },
+            {
+                year: "٦٢٨ ز",
+                title: "ڕێککەوتنی حودەیبیە",
+                type: "political",
+                desc: "وەرچەرخانی سیاسی کە لە قورئاندا بە 'فەتحی موبین' ناوبراوە. ئاگربەستێکی ١٠ ساڵە کە رێگەی بە بانگەواز دا.",
+                details: {
+                    key_figure: "پێغەمبەر (ﷺ)",
+                    impact: "دانپێدانانی قوڕەیش بە دەوڵەتی ئیسلامی",
+                    result: "زەمینەخۆشکردن بۆ فەتحی مەککە"
+                }
+            },
+            {
+                year: "٦٢٨ ز",
+                title: "فەتحی خەیبەر",
+                type: "battle",
+                desc: "هێرشکردنە سەر قەڵا بەهێزەکانی جوولەکە لە خەیبەر کە پیلانیان دژی مەدینە دەگێڕا.",
+                details: {
+                    leaders: "عەلی کوڕی ئەبوتالیب vs مەرحەب",
+                    army_muslim: "١٦٠٠ جەنگاوەر",
+                    army_enemy: "١٠,٠٠٠ (خەمڵێندراو)",
+                    casualties_muslim: "١٨ شەهید",
+                    casualties_enemy: "٩٣ کوژراو",
+                    result: "کۆتایی هێزی سەربازی جوولەکە لە حیجاز"
+                }
+            },
+            {
+                year: "٦٢٩ ز",
+                title: "جەنگی موتە",
+                type: "battle",
+                desc: "یەکەم ڕووبەڕووبوونەوەی گەورە لەگەڵ ڕۆم. خالیدی کوڕی وەلید نازناوی 'سەیفوڵا'ی وەرگرت.",
+                details: {
+                    leaders: "زەید، جەعفەر، عەبدوڵا vs سوپای ڕۆم",
+                    army_muslim: "٣٠٠٠ جەنگاوەر",
+                    army_enemy: "١٠٠,٠٠٠+ (بەپێی گێڕانەوەکان)",
+                    casualties_muslim: "١٢ شەهید",
+                    casualties_enemy: "نەزانراو",
+                    result: "کشانەوەی تاکتیکی و پاراستنی سوپا"
+                }
+            },
+            {
+                year: "٦٣٠ ز",
+                title: "فەتحی مەککە",
+                type: "battle",
+                desc: "گەڕانەوەی مەزن بۆ مەککە بەبێ خوێنڕشتن و پاککردنەوەی کەعبە لە ٣٦٠ بت.",
+                details: {
+                    leaders: "پێغەمبەر (ﷺ) vs سەرانی مەککە",
+                    army_muslim: "١٠,٠٠٠ جەنگاوەر",
+                    army_enemy: "تەسلیم بوون",
+                    casualties_muslim: "٠",
+                    casualties_enemy: "٠",
+                    result: "کۆتایی شیرک لە مەککە"
+                }
+            },
+            {
+                year: "٦٣٠ ز",
+                title: "جەنگی حونەین",
+                type: "battle",
+                desc: "شەڕ لە دژی هۆزی هەوازین و سەقیف. سەرەتا موسڵمانان تووشی شۆک بوون بەڵام دواتر سەرکەوتن.",
+                details: {
+                    leaders: "پێغەمبەر (ﷺ) vs مالیکی کوڕی عەوف",
+                    army_muslim: "١٢,٠٠٠ جەنگاوەر",
+                    army_enemy: "٢٠,٠٠٠ جەنگاوەر",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "٧٠ کوژراو",
+                    result: "تێکشکانی کۆتا هۆزە بەهێزەکانی عەرەب"
+                }
+            },
+            // خەلافەتی ڕاشیدین
+            {
+                year: "٦٣٢ ز",
+                title: "خەلافەتی ئەبوبەکر",
+                type: "political",
+                desc: "هەڵبژاردنی ئەبوبەکری سدیق وەک یەکەم خەلیفە و دەستپێکی خەلافەتی ڕاشیدین.",
+                details: {
+                    key_figure: "ئەبوبەکری سدیق",
+                    impact: "پاراستنی یەکڕیزی ئیسلام",
+                    result: "جەنگەکانی ڕیددە و کۆکردنەوەی قورئان"
+                }
+            },
+            {
+                year: "٦٣٣ ز",
+                title: "جەنگەکانی ڕیددە (یەمامە)",
+                type: "battle",
+                desc: "شەڕی خوێناوی دژی موسەیلەمەی درۆزن بۆ پاراستنی ئیسلام لە هەڵگەڕانەوە.",
+                details: {
+                    leaders: "خالیدی کوڕی وەلید vs موسەیلەمە",
+                    army_muslim: "١٣,٠٠٠ جەنگاوەر",
+                    army_enemy: "٤٠,٠٠٠",
+                    casualties_muslim: "١٢٠٠ شەهید (زۆرینەی حافز قورئان)",
+                    casualties_enemy: "٢١,٠٠٠ کوژراو",
+                    result: "کۆتایی بزوتنەوەی پاشگەزبوونەوە"
+                }
+            },
+            {
+                year: "٦٣٤ ز",
+                title: "جەنگی ئەجنادەین",
+                type: "battle",
+                desc: "یەکەم سەرکەوتنی گەورەی موسڵمانان لە شام دژی ئیمپراتۆریەتی بیزەنتی.",
+                details: {
+                    leaders: "عەمر کوڕی عاس vs تیۆدۆر",
+                    army_muslim: "١٨,٠٠٠",
+                    army_enemy: "٩٠,٠٠٠ (خەمڵێندراو)",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "٣٠٠٠+",
+                    result: "کردنەوەی رێگا بۆ فەتحی دیمەشق"
+                }
+            },
+            {
+                year: "٦٣٦ ز",
+                title: "جەنگی یەرموک",
+                type: "battle",
+                desc: "گەورەترین جەنگی فتوحات. سوپای ئیسلام کۆتایی بە دەسەڵاتی ڕۆم هێنا لە شام.",
+                details: {
+                    leaders: "خالید و ئەبو عوبەیدە vs ماهان",
+                    army_muslim: "٢٤,٠٠٠ - ٤٠,٠٠٠",
+                    army_enemy: "١٥٠,٠٠٠ (خەمڵێندراو)",
+                    casualties_muslim: "٣٠٠٠ شەهید",
+                    casualties_enemy: "٤٥,٠٠٠+ کوژراو",
+                    result: "فەتحی یەکجارەکی شام و فەلەستین"
+                }
+            },
+            {
+                year: "٦٣٦ ز",
+                title: "جەنگی قادسیە",
+                type: "battle",
+                desc: "کلیل بۆ فەتحی ئێران و عێراق. تێکشکاندنی سوپای ساسانی و فیلە جەنگییەکان.",
+                details: {
+                    leaders: "سەعدی کوڕی ئەبی وەقاس vs ڕۆستەم",
+                    army_muslim: "٣٠,٠٠٠ جەنگاوەر",
+                    army_enemy: "٨٠,٠٠٠ - ١٠٠,٠٠٠",
+                    casualties_muslim: "٦٠٠٠ شەهید",
+                    casualties_enemy: "٢٠,٠٠٠+ کوژراو",
+                    result: "کۆتایی دەسەڵاتی ساسانی لە عێراق"
+                }
+            },
+            {
+                year: "٦٣٧ ز",
+                title: "فەتحی قودس",
+                type: "political",
+                desc: "عومەری کوڕی خەتاب بە ئاشتی و بێ خوێنڕشتن چووە ناو قودس و کلیلەکانی وەرگرت.",
+                details: {
+                    key_figure: "عومەری کوڕی خەتاب",
+                    impact: "بەڵێننامەی عومەری (پاراستنی مەسیحییەکان)",
+                    result: "قودس بووە بەشێک لە دەوڵەتی ئیسلام"
+                }
+            },
+            {
+                year: "٦٣٧ ز",
+                title: "جەنگی جەلولا",
+                type: "battle",
+                desc: "بەدواداچوونی پاشماوەی سوپای ساسانی دوای قادسیە.",
+                details: {
+                    leaders: "هاشمی کوڕی عوتەبە vs میهران",
+                    army_muslim: "١٢,٠٠٠",
+                    army_enemy: "نەزانراو",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "١٠٠,٠٠٠ (بەپێی گێڕانەوەکان)",
+                    result: "کۆنترۆڵکردنی باکووری عێراق"
+                }
+            },
+            {
+                year: "٦٤١ ز",
+                title: "فەتحی میسر",
+                type: "battle",
+                desc: "عەمری کوڕی عاس میسری لە دەستی ڕۆمەکان ڕزگار کرد.",
+                details: {
+                    leaders: "عەمری کوڕی عاس vs موقەوقس",
+                    army_muslim: "٤٠٠٠ (سەرەتا)",
+                    army_enemy: "٢٠,٠٠٠+",
+                    casualties_muslim: "کەم",
+                    casualties_enemy: "نەزانراو",
+                    result: "میسر بووە بەشێک لە ئیسلام و دامەزراندنی فوستات"
+                }
+            },
+            {
+                year: "٦٤٢ ز",
+                title: "جەنگی نەهاوەند (فەتحی فتوحات)",
+                type: "battle",
+                desc: "کۆتا جەنگی گەورە لەگەڵ ساسانییەکان کە بووە هۆی ڕووخانی یەکجارەکی ئیمپراتۆریەتەکە.",
+                details: {
+                    leaders: "نوعمانی کوڕی موقەڕین vs فەیروزان",
+                    army_muslim: "٣٠,٠٠٠ جەنگاوەر",
+                    army_enemy: "١٠٠,٠٠٠ جەنگاوەر",
+                    casualties_muslim: "نەزانراو (قورس)",
+                    casualties_enemy: "تێکشکان و کوژرانی زۆرینە",
+                    result: "ڕووخانی یەکجارەکی ئیمپراتۆریەتی ساسانی"
+                }
+            },
+            // خەلافەتی ئەمەوی
+            {
+                year: "٦٦١ ز",
+                title: "دامەزراندنی دەوڵەتی ئەمەوی",
+                type: "political",
+                desc: "گۆڕینی پایتەخت بۆ دیمەشق و فراوانبوونی بێ وێنەی سنووری دەوڵەتی ئیسلامی.",
+                details: {
+                    key_figure: "موعاویە کوڕی ئەبو سوفیان",
+                    impact: "دروستکردنی یەکەم هێزی دەریایی ئیسلامی",
+                    result: "گەیشتن بە سنووری چین و ئەوروپا"
+                }
+            },
+            {
+                year: "٧٠٥ - ٧١٥ ز",
+                title: "فەتحی بوخارا و سەمەرقەند",
+                type: "battle",
+                desc: "فەرماندە قوتەیبەی کوڕی موسلیم ئیسلامی گەیاندە ناوەڕاستی ئاسیا.",
+                details: {
+                    leaders: "قوتەیبە کوڕی موسلیم vs پاشاکانی تورک",
+                    army_muslim: "٥٠,٠٠٠",
+                    army_enemy: "نەزانراو",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "نەزانراو",
+                    result: "موسڵمانبوونی گەلانی تورک و فارس"
+                }
+            },
+            {
+                year: "٧١١ ز",
+                title: "فەتحی ئەندەلوس (وادی لەککە)",
+                type: "battle",
+                desc: "پەڕینەوە بۆ ئەوروپا و دامەزراندنی شارستانیەتی ئیسلامی لە ئیسپانیا.",
+                details: {
+                    leaders: "تاریقی کوڕی زیاد vs پاشا ڕۆدریک",
+                    army_muslim: "١٢,٠٠٠ جەنگاوەر",
+                    army_enemy: "٣٠,٠٠٠ - ١٠٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "کوژرانی پاشا و سوپاکەی",
+                    result: "دامەزراندنی دەوڵەتی ئیسلامی لە ئەندەلوس"
+                }
+            },
+            {
+                year: "٧١٢ ز",
+                title: "فەتحی سیند (پاکستان)",
+                type: "battle",
+                desc: "محەمەدی کوڕی قاسم لە تەمەنی ١٧ ساڵیدا ئیسلامی گەیاندە هیندستان.",
+                details: {
+                    leaders: "محەمەد کوڕی قاسم vs پاشا داهیر",
+                    army_muslim: "٦٠٠٠ سوارچاک",
+                    army_enemy: "٤٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "٦٠٠٠+",
+                    result: "ئیسلام گەیشتە باشووری ئاسیا"
+                }
+            },
+            {
+                year: "٧٣٢ ز",
+                title: "جەنگی بەلات شوهەدا (Tours)",
+                type: "battle",
+                desc: "وەستانی فتوحاتی ئیسلامی لە دڵی فەڕەنسا.",
+                details: {
+                    leaders: "عەبدولڕەحمان غافیقی vs چارڵز مارتێل",
+                    army_muslim: "٢٠,٠٠٠ - ٨٠,٠٠٠",
+                    army_enemy: "٣٠,٠٠٠",
+                    casualties_muslim: "١٥,٠٠٠ و شەهیدبوونی غافیقی",
+                    casualties_enemy: "١٥٠٠",
+                    result: "کشانەوەی موسڵمانان لە فەڕەنسا"
+                }
+            },
+            // خەلافەتی عەباسی
+            {
+                year: "٧٥٠ ز",
+                title: "دامەزراندنی دەوڵەتی عەباسی",
+                type: "political",
+                desc: "شۆڕشی عەباسییەکان و گواستنەوەی سەنتەری دەسەڵات بۆ بەغدا.",
+                details: {
+                    key_figure: "ئەبو عەباسی سەفاح",
+                    impact: "سەردەمی زێڕینی زانست و ئەدەب",
+                    result: "بەغدا بووە پایتەختی جیهان"
+                }
+            },
+            {
+                year: "٧٥١ ز",
+                title: "جەنگی تەڵاس",
+                type: "battle",
+                desc: "تاکە جەنگی گەورە لە نێوان خەلافەتی عەباسی و ئیمپراتۆریەتی چین (تانگ).",
+                details: {
+                    leaders: "زیاد کوڕی سالح vs گاو سیانژی",
+                    army_muslim: "٥٠,٠٠٠",
+                    army_enemy: "٣٠,٠٠٠ - ٧٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "٢٠,٠٠٠ کوژراو، ٢٠,٠٠٠ دیل",
+                    result: "وەستانی چین و فێربوونی دروستکردنی کاغەز"
+                }
+            },
+            {
+                year: "٧٨٦ - ٨٠٩ ز",
+                title: "سەردەمی هارون ڕەشید",
+                type: "culture",
+                desc: "لوتکەی شارستانیەتی ئیسلامی. دامەزراندنی بەیت الحکمە و وەرگێڕانی زانستەکان.",
+                details: {
+                    achievements: "کتێبخانەی گشتی، نەخۆشخانە، زانست",
+                    legacy: "هەزار و یەک شەو",
+                    result: "پێشکەوتنی بێ وێنە لە گشت بوارەکان"
+                }
+            },
+            {
+                year: "٨٣٠ ز",
+                title: "داهێنانی جەبر (خوارزمی)",
+                type: "culture",
+                desc: "محەمەدی کوڕی موسای خوارزمی کتێبی 'الجبر و المقابلة'ی نووسی و زانستی جەبری داهێنا.",
+                details: {
+                    achievements: "دروستکردنی ئەلگۆریزم",
+                    legacy: "بنیاتی تەکنەلۆژیای مۆدێرن",
+                    result: "ناونانی خوارزمی بە باوکی جەبر"
+                }
+            },
+            {
+                year: "٩٢٩ ز",
+                title: "خەلافەتی ئەمەوی لە ئەندەلوس",
+                type: "political",
+                desc: "ڕاگەیاندنی خەلافەت لە کۆردۆبا لەلایەن عەبدولڕەحمانی سێیەم.",
+                details: {
+                    key_figure: "عەبدولڕەحمانی ناسر",
+                    impact: "کۆردۆبا بووە ڕووناکترین شاری ئەوروپا",
+                    result: "پێشکەوتنی ئەندازیاری و زانست"
+                }
+            },
+            {
+                year: "١٠٣٧ ز",
+                title: "وەفاتی ئیبن سینا",
+                type: "culture",
+                desc: "کۆتایی ژیانی 'شێخی ڕەئیس'، دانەری کتێبی 'یاسا لە پزیشکیدا' کە بۆ ٥٠٠ ساڵ لە ئەوروپا دەخوێندرا.",
+                details: {
+                    achievements: "کتێبی قانون، فەلسەفە",
+                    legacy: "کاریگەری گەورە لەسەر پزیشکی مۆدێرن",
+                    result: "نازناوی ئەمیری پزیشکان"
+                }
+            },
+            // سەردەمی سەلجوقی و خاچپەرستان
+            {
+                year: "١٠٧١ ز",
+                title: "جەنگی مەلازگرد",
+                type: "battle",
+                desc: "شکاندنی بڕبڕەی پشتی بیزەنتییەکان و کردنەوەی دەرگای ئەنادۆڵ (تورکیا).",
+                details: {
+                    leaders: "ئەلپ ئەرسەلان vs ڕۆمانۆس دیۆجینێس",
+                    army_muslim: "٢٠,٠٠٠ - ٣٠,٠٠٠",
+                    army_enemy: "٤٠,٠٠٠ - ٧٠,٠٠٠",
+                    casualties_muslim: "کەم",
+                    casualties_enemy: "زۆر و بەدیلگرتنی ئیمپراتۆر",
+                    result: "تورکەکان چوونە ناو ئەنادۆڵ"
+                }
+            },
+            {
+                year: "١٠٩٩ ز",
+                title: "کەوتنی قودس (خاچپەرستان)",
+                type: "battle",
+                desc: "خاچپەرستان دوای گەمارۆیەکی سەخت قودسیان داگیر کرد و کۆمەڵکوژیان ئەنجامدا.",
+                details: {
+                    leaders: "بەرگریکاران vs گۆدفرێی",
+                    army_muslim: "نەزانراو",
+                    army_enemy: "١٣,٠٠٠",
+                    casualties_muslim: "٧٠,٠٠٠ (کۆمەڵکوژی خەڵکی مەدەنی)",
+                    casualties_enemy: "نەزانراو",
+                    result: "داگیرکردنی قودس بۆ ٨٨ ساڵ"
+                }
+            },
+            {
+                year: "١١٤٤ ز",
+                title: "فەتحی ئورفە (ڕەها)",
+                type: "battle",
+                desc: "عیمادەدین زەنگی یەکەم میرنشینی خاچپەرستانی ڕووخاند.",
+                details: {
+                    leaders: "عیمادەدین زەنگی vs جۆسێلین",
+                    army_muslim: "نەزانراو",
+                    army_enemy: "نەزانراو",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "تێکشکان",
+                    result: "سەرەتای وەڵامدانەوەی موسڵمانان"
+                }
+            },
+            {
+                year: "١١٨٧ ز",
+                title: "جەنگی حەتین",
+                type: "battle",
+                desc: "سەڵاحەدینی ئەیوبی سوپای خاچپەرستانی لەناوبرد و قودسی ڕزگار کرد.",
+                details: {
+                    leaders: "سەڵاحەدین vs پاشا گی",
+                    army_muslim: "٣٠,٠٠٠",
+                    army_enemy: "٢٠,٠٠٠",
+                    casualties_muslim: "کەم",
+                    casualties_enemy: "تێکشکانی تەواو (هەمووی کوژران یان دیل)",
+                    result: "گەڕانەوەی قودس بۆ باوەشی ئیسلام"
+                }
+            },
+            // سەردەمی مەغۆل و مەمالیک
+            {
+                year: "١٢٥٨ ز",
+                title: "ڕووخانی بەغدا (مەغۆل)",
+                type: "battle",
+                desc: "کارەساتێکی گەورە. هۆلاکۆ بەغدای وێران کرد و خەلافەتی عەباسی کۆتایی پێ هێنا.",
+                details: {
+                    leaders: "موستەعسیم بیللا vs هۆلاکۆ",
+                    army_muslim: "٥٠,٠٠٠ (بێ توانست)",
+                    army_enemy: "١٥٠,٠٠٠",
+                    casualties_muslim: "٨٠٠,٠٠٠ - ٢,٠٠٠,٠٠٠ (مەدەنی)",
+                    casualties_enemy: "نەزانراو",
+                    result: "وێرانبوونی کتێبخانەکان و کۆتایی سەردەمی زێڕین"
+                }
+            },
+            {
+                year: "١٢٦٠ ز",
+                title: "جەنگی عەین جالوت",
+                type: "battle",
+                desc: "ڕزگارکردنی جیهانی ئیسلامی لە مەترسی مەغۆل. یەکەم شکستی گەورەی مەغۆلەکان لە مێژوودا.",
+                details: {
+                    leaders: "سەیفەدین قوتز و بەیبەرس vs کیتبوکا",
+                    army_muslim: "٢٠,٠٠٠",
+                    army_enemy: "٢٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "کوژرانی زۆرینە و سەرکردەکەیان",
+                    result: "وەستانی هێرشی مەغۆل بۆ هەتاهەتایە"
+                }
+            },
+            {
+                year: "١٢٩١ ز",
+                title: "فەتحی عەککا",
+                type: "battle",
+                desc: "دەرکردنی کۆتا هێزی خاچپەرستان لە خاکی شام لەلایەن مەمالیکەکانەوە.",
+                details: {
+                    leaders: "ئەشرەف خەلیل vs سوارچاکانی پەرستگا",
+                    army_muslim: "١٦٠,٠٠٠ (بەپێی سەرچاوەکان)",
+                    army_enemy: "١٤,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "تێکشکان",
+                    result: "کۆتایی جەنگە خاچپەرستییەکان"
+                }
+            },
+            // سەردەمی عوسمانی
+            {
+                year: "١٣٨٩ ز",
+                title: "جەنگی کۆسۆڤۆ",
+                type: "battle",
+                desc: "فەتحی بەڵقان لەلایەن عوسمانییەکانەوە. سوڵتان مورادی یەکەم لە مەیدانی جەنگ شەهید بوو.",
+                details: {
+                    leaders: "مورادی یەکەم vs لازار",
+                    army_muslim: "٤٠,٠٠٠",
+                    army_enemy: "٣٠,٠٠٠",
+                    casualties_muslim: "نەزانراو (شەهیدبوونی سوڵتان)",
+                    casualties_enemy: "کوژرانی پاشا لازار و سوپاکەی",
+                    result: "جێگیربوونی ئیسلام لە بەڵقان"
+                }
+            },
+            {
+                year: "١٣٩٦ ز",
+                title: "جەنگی نیکۆپۆلیس",
+                type: "battle",
+                desc: "کۆتا هەڵمەتی گەورەی خاچپەرستی ئەوروپا دژی عوسمانییەکان.",
+                details: {
+                    leaders: "بایەزیدی یەکەم vs سیگسمۆند",
+                    army_muslim: "٦٠,٠٠٠",
+                    army_enemy: "١٦,٠٠٠ - ١٠٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "تێکشکانێکی گەورە",
+                    result: "بەهێزبوونی پێگەی عوسمانی لە ئەوروپا"
+                }
+            },
+            {
+                year: "١٤٥٣ ز",
+                title: "فەتحی قوستەنتینیە",
+                type: "battle",
+                desc: "ڕووخانی ئیمپراتۆریەتی بیزەنتی و هێنانەدی فەرموودەی پێغەمبەر (ﷺ) لەلایەن محەمەد فاتیح.",
+                details: {
+                    leaders: "سوڵتان محەمەد فاتیح vs کۆنستانتاین",
+                    army_muslim: "٨٠,٠٠٠",
+                    army_enemy: "٧٠٠٠ بەرگریکار",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "٤٠٠٠+",
+                    result: "کۆتایی سەدەکانی ناوەڕاست و بوونی بە ئیستەنبوڵ"
+                }
+            },
+            {
+                year: "١٥١٤ ز",
+                title: "جەنگی چاڵدێران",
+                type: "battle",
+                desc: "جەنگی گەورەی نێوان دەوڵەتی عوسمانی و سەفەوی بۆ دیاریکردنی سنوور.",
+                details: {
+                    leaders: "سوڵتان سەلیم vs شا ئیسماعیل",
+                    army_muslim: "٦٠,٠٠٠ - ١٠٠,٠٠٠",
+                    army_enemy: "٤٠,٠٠٠ - ٨٠,٠٠٠",
+                    casualties_muslim: "٢٠٠٠",
+                    casualties_enemy: "٥٠٠٠+",
+                    result: "سەرکەوتنی عوسمانی و کۆنترۆڵکردنی کوردستان"
+                }
+            },
+            {
+                year: "١٥١٧ ز",
+                title: "جەنگی ڕیدانیە",
+                type: "battle",
+                desc: "کۆتایی دەوڵەتی مەمالیک و گواستنەوەی خەلافەت بۆ عوسمانییەکان.",
+                details: {
+                    leaders: "سوڵتان سەلیم vs تومان بای",
+                    army_muslim: "نەزانراو",
+                    army_enemy: "نەزانراو",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "تێکشکان",
+                    result: "میسر و حیجاز بوونە بەشێک لە دەوڵەتی عوسمانی"
+                }
+            },
+            {
+                year: "١٥٢٦ ز",
+                title: "جەنگی موهاچ",
+                type: "battle",
+                desc: "سلێمانی قانونی لە ماوەی ٢ کاتژمێردا شانشینی هەنگاریای تێکشکاند.",
+                details: {
+                    leaders: "سلێمانی قانونی vs لویسی دووەم",
+                    army_muslim: "٦٥,٠٠٠",
+                    army_enemy: "٣٠,٠٠٠",
+                    casualties_muslim: "١٥٠٠",
+                    casualties_enemy: "١٤,٠٠٠+ و خنکانی پاشا",
+                    result: "فەتحی هەنگاریا"
+                }
+            },
+            {
+                year: "١٥٢٩ ز",
+                title: "گەمارۆی ڤیەنا (یەکەم)",
+                type: "battle",
+                desc: "گەیشتنی سوپای عوسمانی بە دڵی ئەوروپا. بەهۆی زستانەوە کشانەوە.",
+                details: {
+                    leaders: "سلێمانی قانونی vs ویلهێڵم",
+                    army_muslim: "١٢٠,٠٠٠",
+                    army_enemy: "٢٠,٠٠٠",
+                    casualties_muslim: "نەزانراو",
+                    casualties_enemy: "نەزانراو",
+                    result: "نیشاندانی هێزی عوسمانی"
+                }
+            },
+            {
+                year: "١٥٣٨ ز",
+                title: "جەنگی دەریایی پێنڤێزا",
+                type: "battle",
+                desc: "گەورەترین سەرکەوتنی دەریایی عوسمانی بە سەرکردایەتی خەیرەدین بەربەڕۆس.",
+                details: {
+                    leaders: "بەربەڕۆس vs ئەندریا دۆریا",
+                    army_muslim: "١٢٢ کەشتی",
+                    army_enemy: "٣٠٠+ کەشتی",
+                    casualties_muslim: "٤٠٠ شەهید",
+                    casualties_enemy: "٣٠٠٠ کوژراو، ٣٦ کەشتی گیرا",
+                    result: "دەریای ناوەڕاست بووە دەریاچەی عوسمانی"
+                }
+            },
+            {
+                year: "١٥٧١ ز",
+                title: "جەنگی لیپانتۆ",
+                type: "battle",
+                desc: "یەکەم شکستی گەورەی دەریایی عوسمانییەکان.",
+                details: {
+                    leaders: "عەلی پاشا vs دۆن جۆن",
+                    army_muslim: "٢٣٠ کەشتی",
+                    army_enemy: "٢٠٠+ کەشتی",
+                    casualties_muslim: "٢٠,٠٠٠ شەهید",
+                    casualties_enemy: "٧٥٠٠",
+                    result: "وەستانی پێشڕەوی دەریایی عوسمانی"
+                }
+            },
+            {
+                year: "١٦٨٣ ز",
+                title: "گەمارۆی ڤیەنا (دووەم)",
+                type: "battle",
+                desc: "کۆتا هەوڵی گەورەی عوسمانی بۆ فەتحی ئەوروپای ناوەڕاست.",
+                details: {
+                    leaders: "قەرە مستەفا vs جۆن سۆبێیسکی",
+                    army_muslim: "١٥٠,٠٠٠",
+                    army_enemy: "٨٠,٠٠٠",
+                    casualties_muslim: "١٥,٠٠٠",
+                    casualties_enemy: "٤٥٠٠",
+                    result: "سەرەتای لاوازبوونی عوسمانی"
+                }
+            },
+            {
+                year: "١٩١٥ ز",
+                title: "جەنگی چاناککالە (گەلیپۆلی)",
+                type: "battle",
+                desc: "بەرگری قارەمانانەی عوسمانی دژی بەریتانیا و فەڕەنسا لە جەنگی جیهانی یەکەم.",
+                details: {
+                    leaders: "جەواد پاشا و ئەتاتورک vs هاوپەیمانان",
+                    army_muslim: "٣١٥,٠٠٠",
+                    army_enemy: "٤٨٩,٠٠٠",
+                    casualties_muslim: "٢٥٠,٠٠٠ (شەهید و بریندار)",
+                    casualties_enemy: "٢٥٠,٠٠٠",
+                    result: "سەرکەوتنی مەزن و پاراستنی ئیستەنبوڵ"
+                }
+            },
+            {
+                year: "١٩٢٤ ز",
+                title: "کەوتنی خەلافەت",
+                type: "political",
+                desc: "هەڵوەشاندنەوەی فەرمی خەلافەتی عوسمانی و کۆتایی سیستەمی خەلافەت.",
+                details: {
+                    key_figure: "مستەفا کەمال",
+                    impact: "دابەشبوونی جیهانی ئیسلامی",
+                    result: "دروستبوونی دەوڵەتە نەتەوەییەکان"
+                }
+            }
+        ];
+
+        /* --- Rendering Function --- */
+        const timelineRoot = document.getElementById('timelineRoot');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function renderEvents(filterType) {
+            timelineRoot.innerHTML = '';
+            
+            const filteredData = filterType === 'all' 
+                ? historyData 
+                : historyData.filter(item => item.type === filterType);
+
+            filteredData.forEach((item) => {
+                let icon = 'fa-scroll';
+                if(item.type === 'battle') icon = 'fa-khanda'; 
+                if(item.type === 'culture') icon = 'fa-flask';
+                if(item.type === 'political') icon = 'fa-landmark';
+
+                let muslimLosses = 'نەزانراوە';
+                let enemyLosses = 'نەزانراوە';
+                
+                if (item.details) {
+                    if(item.details.casualties_muslim) muslimLosses = item.details.casualties_muslim;
+                    if(item.details.casualties_enemy) enemyLosses = item.details.casualties_enemy;
+                }
+
+                let detailsHTML = '';
+                if (item.type === 'battle' && item.details) {
+                    detailsHTML = `
+                        <div class="stats-grid">
+                            <div class="vs-badge">${item.details.leaders || 'نەزانراوە'}</div>
+                            <div class="stat-box">
+                                <span class="stat-label"><i class="fas fa-users"></i> سوپای ئیسلام</span>
+                                <span class="stat-value" style="color: var(--success)">${item.details.army_muslim || 'نەزانراوە'}</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label"><i class="fas fa-users-slash"></i> دوژمن</span>
+                                <span class="stat-value" style="color: var(--danger)">${item.details.army_enemy || 'نەزانراوە'}</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">زیانی ئیسلام</span>
+                                <span class="stat-value">${muslimLosses}</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">زیانی دوژمن</span>
+                                <span class="stat-value">${enemyLosses}</span>
+                            </div>
+                            <div class="winner-tag">
+                                <i class="fas fa-trophy"></i> ${item.details.result || 'نەزانراوە'}
+                            </div>
+                        </div>
+                    `;
+                } else if (item.details) {
+                    detailsHTML = `
+                         <div class="stats-grid" style="grid-template-columns: 1fr;">
+                            ${item.details.key_figure ? `<div class="stat-value">کەسایەتی: ${item.details.key_figure}</div>` : ''}
+                            ${item.details.achievements ? `<div class="stat-value">دەسکەوت: ${item.details.achievements}</div>` : ''}
+                            ${item.details.impact ? `<div class="stat-value" style="font-size:0.9rem; color:var(--text-muted)">${item.details.impact}</div>` : ''}
+                            ${item.details.legacy ? `<div class="stat-value">میرات: ${item.details.legacy}</div>` : ''}
+                            ${item.details.result ? `<div class="winner-tag"><i class="fas fa-check"></i> ${item.details.result}</div>` : ''}
+                        </div>
+                    `;
+                }
+
+                const html = `
+                    <div class="event-item">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="event-type">
+                                    <i class="fas ${icon}" style="color:var(--gold)"></i>
+                                    ${item.type === 'battle' ? 'جەنگ' : item.type === 'political' ? 'سیاسی' : 'شارستانیەت'}
+                                </div>
+                                <span class="year-badge">${item.year}</span>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">${item.title}</h3>
+                                <p class="card-desc">${item.desc}</p>
+                                ${detailsHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                timelineRoot.innerHTML += html;
+            });
+        }
+
+        function filterEvents(type) {
+            renderEvents(type);
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`button[onclick="filterEvents('${type}')"]`).classList.add('active');
+        }
+
+        renderEvents('all');
+
+    </script>
+</body>
+</html>
